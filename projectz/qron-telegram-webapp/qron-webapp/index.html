@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>QRON - Living Portals</title>
+    
+    <!-- Telegram Web App Script -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <style>
+        :root {
+            --tg-theme-bg-color: #0a0a12;
+            --tg-theme-text-color: #ffffff;
+            --tg-theme-hint-color: #8888a0;
+            --tg-theme-link-color: #7c3aed;
+            --tg-theme-button-color: #7c3aed;
+            --tg-theme-button-text-color: #ffffff;
+            --tg-theme-secondary-bg-color: #12121a;
+            
+            --void: #050508;
+            --deep: #0a0a12;
+            --surface: #12121a;
+            --elevated: #1a1a24;
+            --border: #2a2a3a;
+            --primary: #7c3aed;
+            --primary-glow: rgba(124, 58, 237, 0.4);
+            --cyan: #06b6d4;
+            --pink: #ec4899;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--tg-theme-bg-color, var(--void));
+            color: var(--tg-theme-text-color, #fff);
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 100px;
+        }
+        
+        /* Cosmic Background */
+        .bg-effects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(124, 58, 237, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(6, 182, 212, 0.1) 0%, transparent 50%),
+                var(--void);
+            pointer-events: none;
+        }
+        
+        /* Header */
+        .header {
+            padding: 20px 16px 16px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            background: rgba(10, 10, 18, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, var(--primary) 50%, var(--cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .tagline {
+            font-size: 14px;
+            color: var(--tg-theme-hint-color, #8888a0);
+            margin-top: 4px;
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            padding: 12px 16px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .tab {
+            padding: 8px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--tg-theme-hint-color);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .tab.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+        
+        .tab:active {
+            transform: scale(0.95);
+        }
+        
+        /* Portal Grid */
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 16px;
+        }
+        
+        .portal-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .portal-card:active {
+            transform: scale(0.97);
+        }
+        
+        .portal-card.selected {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+        
+        .portal-image {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .portal-info {
+            padding: 12px;
+        }
+        
+        .portal-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .portal-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--emerald);
+        }
+        
+        .portal-price.discounted {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .portal-price .original {
+            font-size: 12px;
+            color: var(--tg-theme-hint-color);
+            text-decoration: line-through;
+        }
+        
+        .tier-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+        
+        .tier-core { background: rgba(6, 182, 212, 0.8); }
+        .tier-signature { background: rgba(124, 58, 237, 0.8); }
+        .tier-premium { background: linear-gradient(135deg, rgba(245, 158, 11, 0.9), rgba(236, 72, 153, 0.9)); }
+        
+        /* Promo Banner */
+        .promo-banner {
+            margin: 16px;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--pink));
+            border-radius: 16px;
+            text-align: center;
+        }
+        
+        .promo-banner h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        
+        .promo-banner p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        
+        .promo-code {
+            display: inline-block;
+            padding: 6px 12px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+        
+        /* Promo Input */
+        .promo-input-section {
+            padding: 0 16px 16px;
+        }
+        
+        .promo-input-wrapper {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .promo-input {
+            flex: 1;
+            padding: 12px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--tg-theme-text-color);
+            font-size: 14px;
+            outline: none;
+        }
+        
+        .promo-input:focus {
+            border-color: var(--primary);
+        }
+        
+        .promo-btn {
+            padding: 12px 20px;
+            background: var(--primary);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .promo-status {
+            margin-top: 8px;
+            font-size: 13px;
+            text-align: center;
+        }
+        
+        .promo-status.success { color: var(--emerald); }
+        .promo-status.error { color: var(--pink); }
+        
+        /* Detail Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 200;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            width: 100%;
+            max-height: 90vh;
+            background: var(--deep);
+            border-radius: 24px 24px 0 0;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        
+        .modal-image {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .modal-price {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--emerald);
+        }
+        
+        .modal-price.discounted .original {
+            font-size: 16px;
+            color: var(--tg-theme-hint-color);
+            text-decoration: line-through;
+            display: block;
+        }
+        
+        .modal-description {
+            font-size: 15px;
+            color: var(--tg-theme-hint-color);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+        
+        .modal-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .modal-tag {
+            padding: 6px 12px;
+            background: var(--surface);
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--tg-theme-hint-color);
+        }
+        
+        .modal-features {
+            padding: 16px;
+            background: var(--surface);
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .modal-feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            font-size: 14px;
+        }
+        
+        .modal-feature:not(:last-child) {
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .feature-icon {
+            width: 24px;
+            text-align: center;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn:active {
+            transform: scale(0.97);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--pink));
+            color: #fff;
+        }
+        
+        .btn-secondary {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--tg-theme-text-color);
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px;
+            height: 36px;
+            background: rgba(0,0,0,0.5);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+        
+        /* Bottom CTA */
+        .bottom-cta {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 16px;
+            background: rgba(10, 10, 18, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            z-index: 150;
+        }
+        
+        .bottom-cta .btn {
+            width: 100%;
+        }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 14px;
+            z-index: 300;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .toast.show {
+            opacity: 1;
+        }
+        
+        /* Loading State */
+        .loading {
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--tg-theme-hint-color);
+        }
+        
+        .empty-state .emoji {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-effects"></div>
+    
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">🌌 QRON</div>
+        <div class="tagline">Living Portals • AI QR Art</div>
+    </header>
+    
+    <!-- Tabs -->
+    <div class="tabs">
+        <div class="tab active" data-filter="all">All Styles</div>
+        <div class="tab" data-filter="core">Core $15-17</div>
+        <div class="tab" data-filter="signature">Signature $20-25</div>
+        <div class="tab" data-filter="premium">Premium $30</div>
+    </div>
+    
+    <!-- Promo Banner -->
+    <div class="promo-banner" id="promoBanner">
+        <h3>🎁 Launch Special!</h3>
+        <p>Use code for 20% off your first portal</p>
+        <div class="promo-code" onclick="copyPromo()">LAUNCH20</div>
+    </div>
+    
+    <!-- Promo Input -->
+    <div class="promo-input-section">
+        <div class="promo-input-wrapper">
+            <input type="text" class="promo-input" id="promoInput" placeholder="Enter promo code...">
+            <button class="promo-btn" onclick="applyPromo()">Apply</button>
+        </div>
+        <div class="promo-status" id="promoStatus"></div>
+    </div>
+    
+    <!-- Portal Grid -->
+    <div class="portal-grid" id="portalGrid">
+        <!-- Populated by JS -->
+    </div>
+    
+    <!-- Detail Modal -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="close-btn" onclick="closeModal()">×</button>
+            <img class="modal-image" id="modalImage" src="" alt="">
+            <div class="modal-body">
+                <div class="modal-header">
+                    <div class="modal-title" id="modalTitle"></div>
+                    <div class="modal-price" id="modalPrice"></div>
+                </div>
+                <div class="modal-description" id="modalDescription"></div>
+                <div class="modal-tags" id="modalTags"></div>
+                <div class="modal-features">
+                    <div class="modal-feature">
+                        <span class="feature-icon">✅</span>
+                        <span>100% scannable guaranteed</span>
+                    </div>
+                    <div class="modal-feature">
+                        <span class="feature-icon">⚡</span>
+                        <span>AI-generated in 3 seconds</span>
+                    </div>
+                    <div class="modal-feature">
+                        <span class="feature-icon">📱</span>
+                        <span>High-resolution PNG download</span>
+                    </div>
+                    <div class="modal-feature">
+                        <span class="feature-icon">♾️</span>
+                        <span>Unlimited prints forever</span>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" onclick="sharePortal()">📤 Share</button>
+                    <button class="btn btn-primary" id="orderBtn" onclick="orderPortal()">Order Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bottom CTA -->
+    <div class="bottom-cta" id="bottomCta" style="display: none;">
+        <button class="btn btn-primary" onclick="orderSelected()">
+            Order Selected Portal →
+        </button>
+    </div>
+    
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+    
+    <script>
+        // Initialize Telegram WebApp
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+        
+        // Apply Telegram theme
+        document.documentElement.style.setProperty('--tg-theme-bg-color', tg.themeParams.bg_color || '#0a0a12');
+        document.documentElement.style.setProperty('--tg-theme-text-color', tg.themeParams.text_color || '#ffffff');
+        document.documentElement.style.setProperty('--tg-theme-hint-color', tg.themeParams.hint_color || '#8888a0');
+        document.documentElement.style.setProperty('--tg-theme-button-color', tg.themeParams.button_color || '#7c3aed');
+        
+        // Portal Data
+        const portals = {
+            neon_glitch: {
+                name: "Neon Glitch",
+                emoji: "⚡",
+                description: "Cyberpunk energy with neon highlights and digital corruption effects. Perfect for tech-forward brands.",
+                price: 17,
+                tier: "core",
+                bestFor: ["Tech", "Gaming", "Crypto", "Esports"],
+                image: "samples/01-neon-glitch.png"
+            },
+            holographic_mosaic: {
+                name: "Holographic Mosaic",
+                emoji: "🌈",
+                description: "Rainbow iridescence that shifts and shimmers from every angle. Eye-catching and memorable.",
+                price: 22,
+                tier: "signature",
+                bestFor: ["Fashion", "Art", "Premium Packaging"],
+                image: "samples/02-holographic-mosaic.png"
+            },
+            matrix_cascade: {
+                name: "Matrix Cascade",
+                emoji: "💚",
+                description: "Digital rain aesthetic for brands that speak in code. Developer-approved aesthetics.",
+                price: 17,
+                tier: "core",
+                bestFor: ["Developers", "Cybersecurity", "Web3"],
+                image: "samples/03-matrix-cascade.png"
+            },
+            cosmic_nebula: {
+                name: "Cosmic Nebula",
+                emoji: "🌌",
+                description: "Deep space wonder with swirling nebulas and star fields. Luxury feel for premium occasions.",
+                price: 30,
+                tier: "premium",
+                bestFor: ["Luxury Events", "Weddings", "Fine Dining"],
+                image: "samples/04-cosmic-nebula.png"
+            },
+            bioluminescent: {
+                name: "Bioluminescent",
+                emoji: "🔮",
+                description: "Organic glow with underwater bioluminescence effects. Natural beauty meets technology.",
+                price: 20,
+                tier: "signature",
+                bestFor: ["Wellness", "Science", "Spas"],
+                image: "samples/05-bioluminescent-deep.png"
+            },
+            prism_shift: {
+                name: "Prism Shift",
+                emoji: "💎",
+                description: "Light refraction patterns with crystalline elegance. Sophisticated and premium.",
+                price: 25,
+                tier: "signature",
+                bestFor: ["Jewelry", "Luxury Retail", "Fashion"],
+                image: "samples/06-prism-shift.png"
+            },
+            teal_pulse: {
+                name: "Teal Pulse",
+                emoji: "🌊",
+                description: "Urban energy with bold colors and street-smart vibes. Perfect for hospitality.",
+                price: 15,
+                tier: "core",
+                bestFor: ["Restaurants", "Cafes", "Retail"],
+                image: "samples/07-teal-pulse.png"
+            },
+            aurora_dreams: {
+                name: "Aurora Dreams",
+                emoji: "✨",
+                description: "Ethereal aurora borealis with cosmic stardust. Dreamy and transcendent.",
+                price: 30,
+                tier: "premium",
+                bestFor: ["Wellness", "Cannabis", "Premium Events"],
+                image: "samples/08-aurora-dreams.png"
+            }
+        };
+        
+        // Promo codes
+        const promoCodes = {
+            "LAUNCH20": { discount: 20, type: "percent" },
+            "FIRST10": { discount: 10, type: "percent" },
+            "PORTAL5": { discount: 5, type: "fixed" },
+            "COMEBACK15": { discount: 15, type: "percent" }
+        };
+        
+        let activePromo = null;
+        let selectedPortal = null;
+        let currentFilter = "all";
+        
+        // Render portals
+        function renderPortals(filter = "all") {
+            const grid = document.getElementById('portalGrid');
+            grid.innerHTML = '';
+            
+            Object.entries(portals).forEach(([key, portal]) => {
+                if (filter !== "all" && portal.tier !== filter) return;
+                
+                const card = document.createElement('div');
+                card.className = `portal-card ${selectedPortal === key ? 'selected' : ''}`;
+                card.onclick = () => openModal(key);
+                
+                let priceHTML = `$${portal.price}`;
+                if (activePromo) {
+                    const newPrice = calculatePrice(portal.price);
+                    priceHTML = `<span class="original">$${portal.price}</span> $${newPrice}`;
+                }
+                
+                card.innerHTML = `
+                    <span class="tier-badge tier-${portal.tier}">${portal.tier.toUpperCase()}</span>
+                    <img class="portal-image" src="${portal.image}" alt="${portal.name}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect fill=%22%237c3aed%22 width=%22100%22 height=%22100%22/><text x=%2250%22 y=%2255%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2240%22>${portal.emoji}</text></svg>'">
+                    <div class="portal-info">
+                        <div class="portal-name">${portal.emoji} ${portal.name}</div>
+                        <div class="portal-price ${activePromo ? 'discounted' : ''}">${priceHTML}</div>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+        
+        // Calculate discounted price
+        function calculatePrice(originalPrice) {
+            if (!activePromo) return originalPrice;
+            
+            if (activePromo.type === "percent") {
+                return Math.round(originalPrice * (1 - activePromo.discount / 100));
+            } else {
+                return Math.max(0, originalPrice - activePromo.discount);
+            }
+        }
+        
+        // Tab filtering
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentFilter = tab.dataset.filter;
+                renderPortals(currentFilter);
+            });
+        });
+        
+        // Open modal
+        function openModal(key) {
+            selectedPortal = key;
+            const portal = portals[key];
+            
+            document.getElementById('modalImage').src = portal.image;
+            document.getElementById('modalTitle').textContent = `${portal.emoji} ${portal.name}`;
+            document.getElementById('modalDescription').textContent = portal.description;
+            
+            // Price with discount
+            let priceHTML = `$${portal.price}`;
+            if (activePromo) {
+                const newPrice = calculatePrice(portal.price);
+                priceHTML = `<span class="original">$${portal.price}</span>$${newPrice}`;
+            }
+            document.getElementById('modalPrice').innerHTML = priceHTML;
+            document.getElementById('modalPrice').className = `modal-price ${activePromo ? 'discounted' : ''}`;
+            
+            // Tags
+            const tagsContainer = document.getElementById('modalTags');
+            tagsContainer.innerHTML = portal.bestFor.map(t => `<span class="modal-tag">${t}</span>`).join('');
+            
+            // Order button
+            const orderBtn = document.getElementById('orderBtn');
+            const price = activePromo ? calculatePrice(portal.price) : portal.price;
+            orderBtn.textContent = `Order $${price} →`;
+            
+            document.getElementById('modalOverlay').classList.add('active');
+            tg.BackButton.show();
+            tg.BackButton.onClick(closeModal);
+            
+            // Haptic feedback
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+        }
+        
+        // Close modal
+        function closeModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('modalOverlay').classList.remove('active');
+            tg.BackButton.hide();
+        }
+        
+        // Apply promo code
+        function applyPromo() {
+            const input = document.getElementById('promoInput');
+            const status = document.getElementById('promoStatus');
+            const code = input.value.toUpperCase().trim();
+            
+            if (promoCodes[code]) {
+                activePromo = promoCodes[code];
+                const discountText = activePromo.type === "percent" 
+                    ? `${activePromo.discount}% off` 
+                    : `$${activePromo.discount} off`;
+                
+                status.textContent = `✅ ${code} applied! ${discountText}`;
+                status.className = 'promo-status success';
+                
+                // Hide banner
+                document.getElementById('promoBanner').style.display = 'none';
+                
+                // Re-render with discounts
+                renderPortals(currentFilter);
+                
+                // Haptic feedback
+                if (tg.HapticFeedback) {
+                    tg.HapticFeedback.notificationOccurred('success');
+                }
+                
+                showToast(`${discountText} applied to all portals!`);
+            } else {
+                status.textContent = '❌ Invalid or expired code';
+                status.className = 'promo-status error';
+                
+                if (tg.HapticFeedback) {
+                    tg.HapticFeedback.notificationOccurred('error');
+                }
+            }
+        }
+        
+        // Copy promo code
+        function copyPromo() {
+            const code = "LAUNCH20";
+            navigator.clipboard.writeText(code).then(() => {
+                showToast('Code copied! Paste in the input below.');
+            });
+            
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('medium');
+            }
+        }
+        
+        // Order portal
+        function orderPortal() {
+            if (!selectedPortal) return;
+            
+            const portal = portals[selectedPortal];
+            const price = activePromo ? calculatePrice(portal.price) : portal.price;
+            
+            // Send data back to bot
+            const orderData = {
+                action: "order",
+                portal: selectedPortal,
+                name: portal.name,
+                price: price,
+                originalPrice: portal.price,
+                promo: activePromo ? document.getElementById('promoInput').value.toUpperCase() : null
+            };
+            
+            // Use Telegram WebApp to send data
+            tg.sendData(JSON.stringify(orderData));
+            
+            // Show confirmation
+            if (tg.showPopup) {
+                tg.showPopup({
+                    title: "Order Submitted! 🎉",
+                    message: `Your ${portal.name} portal order for $${price} has been received. We'll process it shortly!`,
+                    buttons: [{ type: "ok" }]
+                });
+            }
+            
+            closeModal();
+        }
+        
+        // Share portal
+        function sharePortal() {
+            if (!selectedPortal) return;
+            
+            const portal = portals[selectedPortal];
+            const text = `Check out this amazing QR code style: ${portal.emoji} ${portal.name} from QRON!\n\n${portal.description}\n\nGet yours at qron.space`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: `QRON - ${portal.name}`,
+                    text: text,
+                    url: 'https://qron.space'
+                });
+            } else {
+                navigator.clipboard.writeText(text);
+                showToast('Copied to clipboard!');
+            }
+        }
+        
+        // Show toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+        
+        // Setup main button
+        function setupMainButton() {
+            tg.MainButton.setText('Create Your Portal →');
+            tg.MainButton.color = '#7c3aed';
+            tg.MainButton.textColor = '#ffffff';
+            tg.MainButton.show();
+            tg.MainButton.onClick(() => {
+                tg.openLink('https://qron.space');
+            });
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderPortals();
+            setupMainButton();
+            
+            // Check for promo in URL or init data
+            const initData = tg.initDataUnsafe;
+            if (initData && initData.start_param) {
+                const param = initData.start_param;
+                if (param.startsWith('promo_')) {
+                    const code = param.replace('promo_', '').toUpperCase();
+                    if (promoCodes[code]) {
+                        document.getElementById('promoInput').value = code;
+                        applyPromo();
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
