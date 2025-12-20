@@ -11,12 +11,14 @@
             --void: #050508;
             --deep: #0a0a12;
             --surface: #12121a;
+            --elevated: #1a1a24;
             --border: #2a2a3a;
             --primary: #7c3aed;
             --cyan: #06b6d4;
             --pink: #ec4899;
             --emerald: #10b981;
             --amber: #f59e0b;
+            --gold: #fbbf24;
         }
         
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -26,40 +28,178 @@
             background: var(--void);
             color: #fff;
             min-height: 100vh;
-            padding-bottom: 100px;
+            padding-bottom: 40px;
         }
         
         .header {
-            padding: 16px;
+            padding: 20px 16px;
             text-align: center;
-            position: sticky;
-            top: 0;
-            background: rgba(10, 10, 18, 0.95);
-            backdrop-filter: blur(20px);
-            z-index: 100;
+            background: linear-gradient(180deg, rgba(124,58,237,0.15) 0%, transparent 100%);
             border-bottom: 1px solid var(--border);
         }
         
         .logo {
-            font-size: 24px;
+            font-size: 28px;
             font-weight: 700;
             background: linear-gradient(135deg, #fff, var(--primary), var(--cyan));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
         
-        .tagline { font-size: 12px; color: #888; margin-top: 2px; }
+        .tagline { font-size: 13px; color: #888; margin-top: 4px; }
         
-        .tabs {
+        /* Pricing Cards */
+        .pricing-section {
+            padding: 20px 12px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+        
+        .pricing-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .pricing-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pricing-card.popular {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(124,58,237,0.1), rgba(6,182,212,0.05));
+        }
+        
+        .pricing-card.enterprise {
+            border-color: var(--gold);
+            background: linear-gradient(135deg, rgba(251,191,36,0.1), rgba(245,158,11,0.05));
+        }
+        
+        .popular-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 4px 10px;
+            background: var(--primary);
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        
+        .enterprise-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 4px 10px;
+            background: linear-gradient(135deg, var(--gold), var(--amber));
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            color: #000;
+        }
+        
+        .plan-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .plan-desc {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 12px;
+        }
+        
+        .plan-price {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--emerald);
+            margin-bottom: 4px;
+        }
+        
+        .plan-price span {
+            font-size: 14px;
+            color: #666;
+            font-weight: 400;
+        }
+        
+        .plan-features {
+            margin: 16px 0;
+            padding: 16px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+            font-size: 14px;
+        }
+        
+        .feature-icon {
+            color: var(--emerald);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            display: block;
+            transition: transform 0.2s;
+        }
+        
+        .btn:active { transform: scale(0.97); }
+        
+        .btn-starter {
+            background: var(--surface);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-pro {
+            background: linear-gradient(135deg, var(--primary), var(--pink));
+            color: #fff;
+        }
+        
+        .btn-enterprise {
+            background: linear-gradient(135deg, var(--gold), var(--amber));
+            color: #000;
+        }
+        
+        /* Gallery Section */
+        .gallery-section {
+            padding: 20px 12px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .gallery-tabs {
             display: flex;
             gap: 8px;
-            padding: 12px;
+            margin-bottom: 16px;
             overflow-x: auto;
             scrollbar-width: none;
         }
-        .tabs::-webkit-scrollbar { display: none; }
+        .gallery-tabs::-webkit-scrollbar { display: none; }
         
-        .tab {
+        .gallery-tab {
             padding: 8px 14px;
             background: var(--surface);
             border: 1px solid var(--border);
@@ -69,365 +209,557 @@
             color: #888;
             white-space: nowrap;
             cursor: pointer;
-            transition: all 0.3s;
+        }
+        .gallery-tab.active { 
+            background: var(--primary); 
+            border-color: var(--primary); 
+            color: #fff; 
         }
         
-        .tab.active {
-            background: linear-gradient(135deg, var(--primary), var(--cyan));
-            color: #fff;
-            border-color: transparent;
-        }
-        
-        .gallery {
+        .gallery-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-            gap: 12px;
-            padding: 12px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
         }
         
-        .qr-card {
+        .gallery-card {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 12px;
             overflow: hidden;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: transform 0.2s;
         }
         
-        .qr-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+        .gallery-card:active { transform: scale(0.97); }
         
-        .qr-image {
+        .gallery-img {
             width: 100%;
             aspect-ratio: 1;
             object-fit: cover;
-            background: var(--deep);
+            display: block;
         }
         
-        .qr-info {
+        .gallery-info {
             padding: 10px;
         }
         
-        .qr-name {
-            font-size: 13px;
+        .gallery-name {
+            font-size: 12px;
             font-weight: 600;
-            margin-bottom: 4px;
         }
         
-        .qr-price {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--emerald);
+        .gallery-style {
+            font-size: 11px;
+            color: #666;
         }
         
+        /* Modal */
         .modal {
-            display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.95);
-            z-index: 1000;
-            padding: 20px;
-            overflow-y: auto;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 200;
+            display: none;
+            align-items: flex-end;
         }
-        
-        .modal.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
         
         .modal-content {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            max-width: 500px;
             width: 100%;
-            padding: 24px;
+            max-height: 90vh;
+            background: var(--deep);
+            border-radius: 20px 20px 0 0;
+            overflow-y: auto;
+            animation: slideUp 0.25s ease;
         }
         
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
+        @keyframes slideUp { 
+            from { transform: translateY(100%); } 
+            to { transform: translateY(0); } 
         }
         
-        .modal-title {
-            font-size: 20px;
-            font-weight: 700;
+        .modal-img { 
+            width: 100%; 
+            aspect-ratio: 1; 
+            object-fit: cover; 
+        }
+        
+        .modal-body { padding: 16px; }
+        
+        .modal-title { 
+            font-size: 22px; 
+            font-weight: 700; 
+            margin-bottom: 8px; 
+        }
+        
+        .modal-desc { 
+            font-size: 14px; 
+            color: #888; 
+            margin-bottom: 16px; 
+            line-height: 1.5; 
+        }
+        
+        .modal-cta {
+            padding: 16px;
+            background: var(--surface);
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        
+        .modal-cta p {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 12px;
         }
         
         .close-btn {
-            font-size: 28px;
-            color: #888;
-            cursor: pointer;
-            background: none;
+            position: absolute;
+            top: 12px; right: 12px;
+            width: 36px; height: 36px;
+            background: rgba(0,0,0,0.6);
             border: none;
-            padding: 0;
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 10;
         }
         
-        .modal-image {
-            width: 100%;
+        /* FAQ Section */
+        .faq-section {
+            padding: 20px 12px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .faq-item {
+            background: var(--surface);
             border-radius: 12px;
-            margin-bottom: 20px;
+            margin-bottom: 8px;
+            overflow: hidden;
         }
         
-        .features {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-bottom: 20px;
-            padding: 16px;
-            background: var(--deep);
-            border-radius: 8px;
-        }
-        
-        .feature {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 13px;
-            color: #ccc;
-        }
-        
-        .feature-icon { color: var(--emerald); }
-        
-        .promo-section {
-            background: var(--deep);
-            border-radius: 8px;
-            padding: 16px;
-            margin-bottom: 20px;
-        }
-        
-        .promo-title {
+        .faq-question {
+            padding: 14px;
             font-size: 14px;
             font-weight: 600;
-            margin-bottom: 8px;
-            color: var(--amber);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
         
-        .promo-input {
-            width: 100%;
-            padding: 12px;
+        .faq-answer {
+            padding: 0 14px 14px;
+            font-size: 13px;
+            color: #888;
+            line-height: 1.5;
+            display: none;
+        }
+        
+        .faq-item.open .faq-answer { display: block; }
+        .faq-item.open .faq-arrow { transform: rotate(180deg); }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 20px;
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 8px;
-            color: #fff;
-            font-size: 14px;
-            margin-bottom: 8px;
+            border-radius: 10px;
+            font-size: 13px;
+            z-index: 300;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .toast.show { opacity: 1; }
+        
+        /* Promo */
+        .promo-bar {
+            background: linear-gradient(90deg, var(--primary), var(--pink));
+            padding: 10px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
         }
         
-        .promo-btn {
-            width: 100%;
-            padding: 12px;
-            background: linear-gradient(135deg, var(--primary), var(--cyan));
-            border: none;
-            border-radius: 8px;
-            color: #fff;
-            font-weight: 600;
-            cursor: pointer;
+        .promo-bar code {
+            background: rgba(255,255,255,0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-left: 6px;
         }
-        
-        .action-buttons {
-            display: flex;
-            gap: 12px;
-        }
-        
-        .btn {
-            flex: 1;
-            padding: 16px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            border: none;
-            transition: all 0.3s;
-        }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, var(--emerald), #059669);
-            color: #fff;
-        }
-        
-        .btn-secondary {
-            background: var(--deep);
-            color: #fff;
-            border: 1px solid var(--border);
-        }
-        
-        .btn:hover { transform: translateY(-2px); opacity: 0.9; }
     </style>
 </head>
 <body>
-    <div class="header">
+    <!-- Promo Bar -->
+    <div class="promo-bar">
+        🎁 Launch Special: 20% off with code <code>LAUNCH20</code>
+    </div>
+    
+    <!-- Header -->
+    <header class="header">
         <div class="logo">🌌 QRON</div>
-        <div class="tagline">Living Portals • AI QR Art</div>
-    </div>
-
-    <div class="tabs" id="tabs">
-        <div class="tab active" data-category="all">All Styles</div>
-        <div class="tab" data-category="core">Core $15-17</div>
-        <div class="tab" data-category="signature">Signature $20-25</div>
-        <div class="tab" data-category="premium">Premium $30</div>
-    </div>
-
-    <div class="gallery" id="gallery"></div>
-
-    <div class="modal" id="modal">
-        <div class="modal-content">
-            <div class="modal-header">
+        <div class="tagline">AI-Powered QR Code Art • 100% Scannable</div>
+    </header>
+    
+    <!-- Pricing Section -->
+    <section class="pricing-section">
+        <h2 class="section-title">Choose Your Plan</h2>
+        
+        <div class="pricing-cards">
+            <!-- Starter -->
+            <div class="pricing-card">
+                <div class="plan-name">⚡ Starter</div>
+                <div class="plan-desc">Perfect for trying QRON</div>
+                <div class="plan-price">$49 <span>one-time</span></div>
+                
+                <div class="plan-features">
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>1 Custom QR Code Design</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>Any URL or content</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>High-resolution PNG</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>100% scannable guarantee</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>24-hour delivery</span>
+                    </div>
+                </div>
+                
+                <a href="https://buy.stripe.com/5kQfZgeFD6aDepYeWZcZa00" class="btn btn-starter" target="_blank">
+                    Get Started - $49
+                </a>
+            </div>
+            
+            <!-- Professional -->
+            <div class="pricing-card popular">
+                <div class="popular-badge">MOST POPULAR</div>
+                <div class="plan-name">💎 Professional</div>
+                <div class="plan-desc">Premium design for brands</div>
+                <div class="plan-price">$149 <span>one-time</span></div>
+                
+                <div class="plan-features">
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>3 Custom QR Code Designs</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>Premium artistic styles</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>Unlimited revisions</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>Multiple file formats</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>Priority 12-hour delivery</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>Commercial license</span>
+                    </div>
+                </div>
+                
+                <a href="https://buy.stripe.com/eVq28qdBzcz1chQdSVcZa01" class="btn btn-pro" target="_blank">
+                    Go Professional - $149
+                </a>
+            </div>
+            
+            <!-- Enterprise -->
+            <div class="pricing-card enterprise">
+                <div class="enterprise-badge">UNLIMITED</div>
+                <div class="plan-name">🚀 Enterprise</div>
+                <div class="plan-desc">Unlimited QR codes for teams</div>
+                <div class="plan-price">$499 <span>/month</span></div>
+                
+                <div class="plan-features">
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span><strong>Unlimited</strong> QR Code Designs</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>All premium styles included</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>API access</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>White-label option</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>Dedicated support</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>Same-day delivery</span>
+                    </div>
+                </div>
+                
+                <a href="https://buy.stripe.com/4gM14m8hfaqT6XwdSVcZa02" class="btn btn-enterprise" target="_blank">
+                    Start Enterprise - $499/mo
+                </a>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Gallery Section -->
+    <section class="gallery-section">
+        <h2 class="section-title">✨ Sample Gallery</h2>
+        
+        <div class="gallery-tabs">
+            <div class="gallery-tab active" data-filter="all">All Styles</div>
+            <div class="gallery-tab" data-filter="custom">Custom</div>
+            <div class="gallery-tab" data-filter="cosmic">Cosmic</div>
+            <div class="gallery-tab" data-filter="neon">Neon</div>
+            <div class="gallery-tab" data-filter="nature">Nature</div>
+        </div>
+        
+        <div class="gallery-grid" id="gallery"></div>
+    </section>
+    
+    <!-- FAQ Section -->
+    <section class="faq-section">
+        <h2 class="section-title">❓ FAQ</h2>
+        
+        <div class="faq-item" onclick="this.classList.toggle('open')">
+            <div class="faq-question">
+                Are these QR codes actually scannable?
+                <span class="faq-arrow">▼</span>
+            </div>
+            <div class="faq-answer">
+                Yes! 100% guaranteed. We test every QR code with multiple devices before delivery. If it doesn't scan, we'll remake it free.
+            </div>
+        </div>
+        
+        <div class="faq-item" onclick="this.classList.toggle('open')">
+            <div class="faq-question">
+                How long does delivery take?
+                <span class="faq-arrow">▼</span>
+            </div>
+            <div class="faq-answer">
+                Starter: 24 hours. Professional: 12 hours priority. Enterprise: Same-day delivery for most requests.
+            </div>
+        </div>
+        
+        <div class="faq-item" onclick="this.classList.toggle('open')">
+            <div class="faq-question">
+                Can I use these commercially?
+                <span class="faq-arrow">▼</span>
+            </div>
+            <div class="faq-answer">
+                Professional and Enterprise plans include full commercial license. Starter is for personal use.
+            </div>
+        </div>
+        
+        <div class="faq-item" onclick="this.classList.toggle('open')">
+            <div class="faq-question">
+                What if I don't like the design?
+                <span class="faq-arrow">▼</span>
+            </div>
+            <div class="faq-answer">
+                Professional includes unlimited revisions. Starter includes 1 revision. We work until you're happy!
+            </div>
+        </div>
+    </section>
+    
+    <!-- Image Modal -->
+    <div class="modal" id="modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="close-btn" onclick="closeModal()">×</button>
+            <img class="modal-img" id="modalImg" src="">
+            <div class="modal-body">
                 <div class="modal-title" id="modalTitle"></div>
-                <button class="close-btn" onclick="closeModal(event)">×</button>
-            </div>
-            <img class="modal-image" id="modalImage" src="" alt="">
-            <div class="features">
-                <div class="feature"><span class="feature-icon">✅</span> 100% scannable guaranteed</div>
-                <div class="feature"><span class="feature-icon">⚡</span> AI-generated in 3 seconds</div>
-                <div class="feature"><span class="feature-icon">📱</span> High-resolution PNG</div>
-                <div class="feature"><span class="feature-icon">♾️</span> Unlimited prints forever</div>
-            </div>
-            <div class="promo-section">
-                <div class="promo-title">🎁 Launch Special!</div>
-                <div style="font-size: 12px; color: #888; margin-bottom: 12px;">Use code for 20% off your first portal</div>
-                <input type="text" class="promo-input" id="promoInput" placeholder="Enter promo code (LAUNCH20)">
-                <button class="promo-btn" onclick="applyPromo()">Apply</button>
-            </div>
-            <div class="action-buttons">
-                <button class="btn btn-secondary" onclick="shareQR()">📤 Share</button>
-                <button class="btn btn-primary" id="orderBtn" onclick="orderNow()">Order Now</button>
+                <div class="modal-desc" id="modalDesc"></div>
+                
+                <div class="modal-cta">
+                    <p>Want a custom design like this?</p>
+                    <a href="https://buy.stripe.com/5kQfZgeFD6aDepYeWZcZa00" class="btn btn-pro" target="_blank">
+                        Order Custom - Starting $49
+                    </a>
+                </div>
             </div>
         </div>
     </div>
-
+    
+    <div class="toast" id="toast"></div>
+    
     <script>
-        // QR Code styles data
-        const qrStyles = [
-            { id: 'teal_pulse', name: 'Teal Pulse', price: 15, category: 'core', image: '07-teal-pulse.png', stripeLink: 'https://buy.stripe.com/4gM14m8hfaqT6XwdSVcZa02' },
-            { id: 'neon_glitch', name: 'Neon Glitch', price: 17, category: 'core', image: '01-neon-glitch.png', stripeLink: 'https://buy.stripe.com/4gM14m8hfaqT6XwdSVcZa02' },
-            { id: 'matrix_cascade', name: 'Matrix Cascade', price: 17, category: 'core', image: '03-matrix-cascade.png', stripeLink: 'https://buy.stripe.com/4gM14m8hfaqT6XwdSVcZa02' },
-            { id: 'bioluminescent', name: 'Bioluminescent', price: 20, category: 'signature', image: '05-bioluminescent-deep.png', stripeLink: 'https://buy.stripe.com/4gM14m8hfaqT6XwdSVcZa02' },
-            { id: 'holographic', name: 'Holographic Mosaic', price: 22, category: 'signature', image: '02-holographic-mosaic.png', stripeLink: 'https://buy.stripe.com/4gM14m8hfaqT6XwdSVcZa02' },
-            { id: 'prism_shift', name: 'Prism Shift', price: 25, category: 'signature', image: '06-prism-shift.png', stripeLink: 'https://buy.stripe.com/4gM14m8hfaqT6XwdSVcZa02' },
-            { id: 'cosmic_nebula', name: 'Cosmic Nebula', price: 30, category: 'premium', image: '04-cosmic-nebula.png', stripeLink: 'https://buy.stripe.com/4gM14m8hfaqT6XwdSVcZa02' },
-            { id: 'aurora_dreams', name: 'Aurora Dreams', price: 30, category: 'premium', image: '08-aurora-dreams.png', stripeLink: 'https://buy.stripe.com/4gM14m8hfaqT6XwdSVcZa02' }
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+        
+        // Sample gallery data
+        const samples = [
+            {
+                id: "spacex",
+                name: "SpaceX Rocket",
+                style: "Custom Sci-Fi",
+                category: "custom",
+                image: "SpaceX_Qron_code.png",
+                desc: "Custom SpaceX-themed portal with detailed spacecraft and cosmic lighting. Perfect example of what's possible with custom orders."
+            },
+            {
+                id: "knight",
+                name: "Knight Armor",
+                style: "Custom Fantasy",
+                category: "custom",
+                image: "Knight_in_shining_armor_Qron_Code__qron_space_.png",
+                desc: "Medieval knight in shining armor - showcasing character-based QR art for gaming, events, and fantasy brands."
+            },
+            {
+                id: "neon",
+                name: "Neon Glitch",
+                style: "Cyberpunk",
+                category: "neon",
+                image: "01-neon-glitch.png",
+                desc: "Cyberpunk energy with neon highlights and digital corruption effects. Great for tech and gaming brands."
+            },
+            {
+                id: "holo",
+                name: "Holographic",
+                style: "Iridescent",
+                category: "neon",
+                image: "02-holographic-mosaic.png",
+                desc: "Rainbow iridescence that shimmers from every angle. Eye-catching for fashion and art."
+            },
+            {
+                id: "matrix",
+                name: "Matrix Cascade",
+                style: "Digital",
+                category: "neon",
+                image: "03-matrix-cascade.png",
+                desc: "Digital rain aesthetic for brands that speak in code. Developer-approved aesthetics."
+            },
+            {
+                id: "cosmic",
+                name: "Cosmic Nebula",
+                style: "Space",
+                category: "cosmic",
+                image: "04-cosmic-nebula.png",
+                desc: "Deep space wonder with swirling nebulas and star fields. Premium feel for luxury brands."
+            },
+            {
+                id: "bio",
+                name: "Bioluminescent",
+                style: "Organic",
+                category: "nature",
+                image: "05-bioluminescent-deep.png",
+                desc: "Underwater bioluminescence with organic glow. Perfect for wellness and science brands."
+            },
+            {
+                id: "prism",
+                name: "Prism Shift",
+                style: "Crystal",
+                category: "neon",
+                image: "06-prism-shift.png",
+                desc: "Light refraction patterns with crystalline elegance. Sophisticated for jewelry and luxury."
+            },
+            {
+                id: "teal",
+                name: "Teal Pulse",
+                style: "Urban",
+                category: "nature",
+                image: "07-teal-pulse.png",
+                desc: "Urban energy with bold colors. Perfect for restaurants, cafes, and retail."
+            },
+            {
+                id: "aurora",
+                name: "Aurora Dreams",
+                style: "Ethereal",
+                category: "cosmic",
+                image: "08-aurora-dreams.png",
+                desc: "Ethereal aurora borealis with cosmic stardust. Dreamy and transcendent."
+            }
         ];
-
-        let currentStyle = null;
-        let currentCategory = 'all';
-
-        // Initialize Telegram WebApp
-        const tg = window.Telegram?.WebApp;
-        if (tg) {
-            tg.ready();
-            tg.expand();
-        }
-
-        // Render gallery
-        function renderGallery() {
-            const gallery = document.getElementById('gallery');
-            const filtered = currentCategory === 'all' 
-                ? qrStyles 
-                : qrStyles.filter(s => s.category === currentCategory);
+        
+        let currentFilter = "all";
+        
+        function renderGallery(filter = "all") {
+            const grid = document.getElementById('gallery');
+            grid.innerHTML = '';
             
-            gallery.innerHTML = filtered.map(style => `
-                <div class="qr-card" onclick="openModal('${style.id}')">
-                    <img class="qr-image" src="${style.image}" alt="${style.name}">
-                    <div class="qr-info">
-                        <div class="qr-name">${style.name}</div>
-                        <div class="qr-price">$${style.price}</div>
+            samples.forEach(sample => {
+                if (filter !== "all" && sample.category !== filter) return;
+                
+                const card = document.createElement('div');
+                card.className = 'gallery-card';
+                card.onclick = () => openModal(sample);
+                card.innerHTML = `
+                    <img class="gallery-img" src="${sample.image}" alt="${sample.name}"
+                         onerror="this.style.background='linear-gradient(135deg, var(--primary), var(--pink))'; this.style.display='flex';">
+                    <div class="gallery-info">
+                        <div class="gallery-name">${sample.name}</div>
+                        <div class="gallery-style">${sample.style}</div>
                     </div>
-                </div>
-            `).join('');
+                `;
+                grid.appendChild(card);
+            });
         }
-
-        // Tab filtering
-        document.getElementById('tabs').addEventListener('click', (e) => {
-            if (e.target.classList.contains('tab')) {
-                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                e.target.classList.add('active');
-                currentCategory = e.target.dataset.category;
-                renderGallery();
-            }
+        
+        document.querySelectorAll('.gallery-tab').forEach(tab => {
+            tab.onclick = () => {
+                document.querySelectorAll('.gallery-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentFilter = tab.dataset.filter;
+                renderGallery(currentFilter);
+            };
         });
-
-        // Open modal
-        function openModal(styleId) {
-            currentStyle = qrStyles.find(s => s.id === styleId);
-            if (!currentStyle) return;
-
-            document.getElementById('modalTitle').textContent = currentStyle.name;
-            document.getElementById('modalImage').src = currentStyle.image;
-            document.getElementById('orderBtn').textContent = `Order Now - $${currentStyle.price}`;
+        
+        function openModal(sample) {
+            document.getElementById('modalImg').src = sample.image;
+            document.getElementById('modalTitle').textContent = sample.name;
+            document.getElementById('modalDesc').textContent = sample.desc;
             document.getElementById('modal').classList.add('active');
+            
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
         }
-
-        // Close modal
-        function closeModal(event) {
-            event.stopPropagation();
+        
+        function closeModal(e) {
+            if (e && e.target !== e.currentTarget) return;
             document.getElementById('modal').classList.remove('active');
-            document.getElementById('promoInput').value = '';
         }
-
-        // Apply promo code
-        function applyPromo() {
-            const code = document.getElementById('promoInput').value.toUpperCase();
-            const validCodes = ['LAUNCH20', 'FIRST10', 'CUSTOM10'];
-            
-            if (validCodes.includes(code)) {
-                alert(`✅ Promo code "${code}" applied! Discount will be shown at checkout.`);
-            } else {
-                alert('❌ Invalid promo code. Try: LAUNCH20');
-            }
+        
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
         }
-
-        // Share QR
-        function shareQR() {
-            if (!currentStyle) return;
-            
-            const shareText = `Check out this amazing ${currentStyle.name} QR code! Only $${currentStyle.price} at QRON 🌌`;
-            
-            if (navigator.share) {
-                navigator.share({
-                    title: `QRON - ${currentStyle.name}`,
-                    text: shareText,
-                    url: window.location.href
-                });
-            } else if (tg) {
-                tg.shareUrl(window.location.href, shareText);
-            } else {
-                alert('Share: ' + shareText);
-            }
-        }
-
-        // ORDER NOW - Opens Stripe Checkout
-        function orderNow() {
-            if (!currentStyle) return;
-            
-            // Get promo code if entered
-            const promoCode = document.getElementById('promoInput').value.toUpperCase();
-            
-            // Open Stripe payment link
-            let checkoutUrl = currentStyle.stripeLink;
-            
-            // If you want to add promo code to URL (Stripe supports this)
-            if (promoCode && ['LAUNCH20', 'FIRST10', 'CUSTOM10'].includes(promoCode)) {
-                checkoutUrl += `?prefilled_promo_code=${promoCode}`;
-            }
-            
-            // Open in new tab or same window
-            if (tg) {
-                // In Telegram, open external link
-                tg.openLink(checkoutUrl);
-            } else {
-                // In browser, open directly
-                window.open(checkoutUrl, '_blank');
-            }
-        }
-
-        // Initial render
+        
+        // Telegram main button
+        tg.MainButton.setText('Get Started - $49');
+        tg.MainButton.color = '#7c3aed';
+        tg.MainButton.show();
+        tg.MainButton.onClick(() => {
+            window.open('https://buy.stripe.com/5kQfZgeFD6aDepYeWZcZa00', '_blank');
+        });
+        
+        // Init
         renderGallery();
     </script>
 </body>
