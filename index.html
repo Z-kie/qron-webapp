@@ -609,9 +609,12 @@
     <div class="toast" id="toast"></div>
     
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.ready();
-        tg.expand();
+        // Check if running inside Telegram
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+        }
         
         // Sample gallery data
         const samples = [
@@ -736,7 +739,7 @@
             document.getElementById('modalDesc').textContent = sample.desc;
             document.getElementById('modal').classList.add('active');
             
-            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+            if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
         }
         
         function closeModal(e) {
@@ -751,13 +754,15 @@
             setTimeout(() => toast.classList.remove('show'), 2500);
         }
         
-        // Telegram main button
-        tg.MainButton.setText('Get Started - $49');
-        tg.MainButton.color = '#7c3aed';
-        tg.MainButton.show();
-        tg.MainButton.onClick(() => {
-            window.open('https://buy.stripe.com/5kQfZgeFD6aDepYeWZcZa00', '_blank');
-        });
+        // Telegram main button (only if inside Telegram)
+        if (tg?.MainButton) {
+            tg.MainButton.setText('Get Started - $49');
+            tg.MainButton.color = '#7c3aed';
+            tg.MainButton.show();
+            tg.MainButton.onClick(() => {
+                window.open('https://buy.stripe.com/5kQfZgeFD6aDepYeWZcZa00', '_blank');
+            });
+        }
         
         // Init
         renderGallery();
